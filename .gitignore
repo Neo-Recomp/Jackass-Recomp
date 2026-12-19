@@ -1,0 +1,49 @@
+# Build outputs & local toolchains
+build/
+out/
+*.exe
+*.obj
+*.o
+*.a
+*.lib
+*.pdb
+*.ilk
+*.exp
+
+# Copyrighted PS2 disc & extracted/patched game binaries (NEVER commit to GitHub)
+*.iso
+*.bin
+*.cue
+*.chd
+games/*/disc/
+games/*/patched/
+games/*/explore_ram.bin
+
+# Local saves, savestates, dumps, logs & screenshots
+*.ps2
+games/*/states/
+games/*/logs/
+games/*/shots/
+games/*/tex_dump/
+games/*/tex_dump_png/
+games/*/explore.log
+games/*/vu1-live/
+
+# Local caches & OS clutter
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
+Microsoft/
+
+# Keep original open-source PC button prompts & configs
+!games/jackass-pc/textures/8227bc9f97747175.png
+!games/jackass-pc/textures/textures_index.tsv
+!games/jackass-pc/textures/README.txt
+!games/jackass-pc/textures/.prompts_v2
+!games/jackass-pc/keys.ini
+!games/jackass-pc/patches/*.pnach
+
+# Game-derived code and local dependency binaries
+/generated/
+*.dll

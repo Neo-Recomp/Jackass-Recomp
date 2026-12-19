@@ -1,0 +1,8 @@
+gametitle=Jackass: The Game (Europe) [SLES-54663]
+comment=No-Interlacing (Progressive Scan) patch for SLES_546.63 (CRC CA3FFDCE)
+
+[No-Interlacing]
+author=ps2-native-recomp
+description=Forces interlace=0 in sceGsResetGraph before SetGsCrt to eliminate vertical interlacing shimmer.
+patch=1,EE,001B3DF0,word,24040000
+patch=1,EE,001B3E4C,word,24040000

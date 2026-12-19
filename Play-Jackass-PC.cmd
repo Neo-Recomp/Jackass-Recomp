@@ -1,0 +1,11 @@
+@echo off
+setlocal
+cd /d "%~dp0"
+set "PS2APP_NO_UPDATE_CHECK=1"
+if not exist "games\jackass-pc\textures\8227bc9f97747175.png" (
+  python "scripts\generate_pc_prompts.py"
+)
+if not defined PS2_TEX_OVERRIDES set "PS2_TEX_OVERRIDE_DIR=%~dp0games\jackass-pc\textures"
+if not defined PS2_TEX_OVERRIDES set "PS2_TEX_OVERRIDE_ALL=1"
+"build\native-jackass-pc\ps2run.exe" "games\jackass-pc\disc\SLES_546.63" --disc "games\jackass-pc\disc.iso" --game-dir "games\jackass-pc" --memcard "games\jackass-pc\jackass-pc.ps2" --pal --window
+if errorlevel 1 pause
