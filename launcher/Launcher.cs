@@ -35,7 +35,8 @@ internal sealed class Launcher : Form
             {
                 launcher.CreateControl();
                 launcher.PerformLayout();
-                return launcher.AcceptButton == null ? 1 : 0;
+                using (var qr = Banner.LoadDiscordCode())
+                    return launcher.AcceptButton == null || qr == null ? 1 : 0;
             }
             Application.Run(launcher);
         }
@@ -244,7 +245,24 @@ internal sealed class Launcher : Form
 
     private sealed class Banner : Control
     {
+        private readonly Bitmap discordCode = LoadDiscordCode();
+
         internal Banner() { Dock = DockStyle.Fill; Margin = Padding.Empty; DoubleBuffered = true; }
+
+        internal static Bitmap LoadDiscordCode()
+        {
+            using (Stream stream = typeof(Banner).Assembly.GetManifestResourceStream("discord-qr.png"))
+            {
+                if (stream == null) return null;
+                using (var image = new Bitmap(stream)) return new Bitmap(image);
+            }
+        }
+
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing && discordCode != null) discordCode.Dispose();
+            base.Dispose(disposing);
+        }
 
         protected override void OnPaint(PaintEventArgs args)
         {
@@ -269,6 +287,14 @@ internal sealed class Launcher : Form
                 using (var stripe = new Pen(Color.FromArgb(28, Brass), 15))
                     for (int y = 158; y < 515; y += 42)
                         g.DrawLine(stripe, 0, y + 48, 194, y - 26);
+                if (discordCode != null)
+                {
+                    g.FillRectangle(Brushes.White, 45, 277, 104, 104);
+                    g.InterpolationMode = InterpolationMode.NearestNeighbor;
+                    g.PixelOffsetMode = PixelOffsetMode.Half;
+                    g.DrawImage(discordCode, 49, 281, 96, 96);
+                    g.DrawString("DISCORD", subtitle, brass, 68, 388);
+                }
                 g.DrawString("NEO RECOMP", subtitle, brass, 22, 422);
                 g.DrawLine(line, 22, 447, 171, 447);
             }
