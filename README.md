@@ -55,3 +55,16 @@ python scripts/generate_pc_prompts.py
 ```
 
 Edit `scripts/generate_pc_prompts.py` to customize colors, labels, or key bindings, then re-run it to regenerate `games/jackass-pc/textures/8227bc9f97747175.png` and `textures_index.tsv`.
+
+
+## Recomp Launcher
+
+Download the Windows ZIP asset from the GitHub Release through Recomp Launcher. In Easy Setup, select your own European PS2 ISO (SLES-54663). First-time setup downloads the Windows build tools and compiles the local runner under the launcher data directory. Start the game after Easy Setup completes.
+
+To assemble the release ZIP from a Git checkout, run:
+
+```powershell
+powershell.exe -NoProfile -File .\Package-RecompLauncher.ps1
+```
+
+The ZIP contains source and preparation scripts. The launcher creates local game data and saves when you run the setup.

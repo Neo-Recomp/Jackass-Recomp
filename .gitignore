@@ -48,3 +48,4 @@ Microsoft/
 /generated/
 *.dll
 /games/jackass-pc/launcher.local.ini
+/dist/

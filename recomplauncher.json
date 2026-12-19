@@ -1,0 +1,101 @@
+{
+  "$schema": "https://recomplauncher.com/schema/recomplauncher.json",
+  "format": 1,
+  "name": "Jackass: The Game Recomp",
+  "inputs": [
+    {
+      "id": "game",
+      "role": "game",
+      "label": "Jackass: The Game Europe (PS2, SLES-54663)",
+      "formats": [
+        {
+          "type": "file",
+          "extensions": [
+            "iso"
+          ]
+        }
+      ],
+      "check": {
+        "iso9660": "SLES_546.63",
+        "ids": [
+          "SLES-54663"
+        ]
+      }
+    }
+  ],
+  "prepare": {
+    "program": [
+      "Prepare.cmd"
+    ],
+    "args": [
+      "-Iso",
+      "{input:game}",
+      "-DataPath",
+      "{data}"
+    ],
+    "done": [
+      "{data}/jackass-ready.txt",
+      "{data}/work/build/native-jackass-pc/ps2run.exe"
+    ]
+  },
+  "start": {
+    "program": [
+      "Play.cmd"
+    ],
+    "args": [
+      "-Iso",
+      "{input:game}",
+      "-DataPath",
+      "{data}"
+    ]
+  },
+  "saves": [
+    "{data}/profile/jackass-pc.ps2",
+    "{data}/profile/keys.ini",
+    "{data}/profile/states"
+  ],
+  "settings": [
+    {
+      "id": "display",
+      "label": "Display mode",
+      "in": "args",
+      "choices": [
+        {
+          "label": "Windowed",
+          "args": [
+            "-Display",
+            "window"
+          ]
+        },
+        {
+          "label": "Fullscreen",
+          "args": [
+            "-Display",
+            "fullscreen"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "renderer",
+      "label": "Graphics backend",
+      "in": "args",
+      "choices": [
+        {
+          "label": "DirectX 12",
+          "args": [
+            "-Renderer",
+            "dx12"
+          ]
+        },
+        {
+          "label": "Vulkan",
+          "args": [
+            "-Renderer",
+            "vulkan"
+          ]
+        }
+      ]
+    }
+  ]
+}
