@@ -22,14 +22,11 @@ try {
     foreach ($name in @('CMakeLists.txt', 'cmake', 'host', 'recomp', 'runtime', 'scripts', 'tests', 'web')) {
         Copy-Item -LiteralPath (Join-Path $PSScriptRoot $name) -Destination $work -Recurse -Force
     }
-    $tools = @('env.ps1', 'python/python.exe', 'mingit/usr/bin/bash.exe',
-        'llvm-mingw/bin/clang++.exe', 'cmake/bin/cmake.exe', 'ninja/ninja.exe', 'busybox/busybox.exe')
+    $tools = @('python/python.exe', 'llvm-mingw/bin/clang++.exe', 'cmake/bin/cmake.exe', 'ninja/ninja.exe')
     if ($tools | Where-Object { !(Test-Path -LiteralPath (Join-Path $portable $_) -PathType Leaf) }) {
-        & (Join-Path $work 'scripts/portable.ps1') -Dir $portable
+        & (Join-Path $work 'scripts/portable.ps1') -Dir $portable -NativeOnly
     }
-    . (Join-Path $portable 'env.ps1') -Quiet
     $python = Join-Path $portable 'python/python.exe'
-    $bash = Join-Path $portable 'mingit/usr/bin/bash.exe'
 
     Write-Output 'progress 0.25 Validating the PS2 disc'
     $verify = Join-Path $data 'verify-disc'
@@ -54,7 +51,7 @@ try {
     $patch = Join-Path $game 'patches/SLES-54663_CA3FFDCE.pnach'
 
     Write-Output 'progress 0.40 Building the game on this PC'
-    & $bash ((Join-Path $work 'scripts/port.sh').Replace('\', '/')) 'jackass-pc' ($disc.Replace('\', '/')) --native-only --no-explore --widescreen --pnach ($patch.Replace('\', '/'))
+    & $python (Join-Path $work 'scripts/port_win.py') $disc --toolchain $portable --no-explore --pnach $patch
     if ($LASTEXITCODE -ne 0) { throw "The build failed with exit code $LASTEXITCODE." }
 
     $runner = Join-Path $work 'build/native-jackass-pc/ps2run.exe'

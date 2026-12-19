@@ -59,7 +59,7 @@ Edit `scripts/generate_pc_prompts.py` to customize colors, labels, or key bindin
 
 ## Recomp Launcher
 
-Download the Windows ZIP asset from the GitHub Release through Recomp Launcher. In Easy Setup, select your own European PS2 ISO (SLES-54663). First-time setup downloads the Windows build tools and compiles the local runner under the launcher data directory. Start the game after Easy Setup completes.
+Download the Windows ZIP asset from the GitHub Release through Recomp Launcher. In Easy Setup, select your own European PS2 ISO (SLES-54663). First-time setup downloads the native Windows build tools and graphics dependencies, then compiles the local runner under the launcher data directory. This uses Python, LLVM-MinGW, CMake and Ninja. Start the game after Easy Setup completes.
 
 To assemble the release ZIP from a Git checkout, run:
 

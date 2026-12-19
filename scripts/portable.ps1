@@ -23,6 +23,7 @@ param(
     [switch]$Force,
     [switch]$KeepArchives,
     [switch]$NoTar,
+    [switch]$NativeOnly,
     [switch]$ForApp
 )
 
@@ -79,6 +80,8 @@ $Dir = [IO.Path]::GetFullPath($Dir)
 $archives = Join-Path $Dir 'downloads'
 $scratch = Join-Path $Dir '.unpack'
 $repo = Split-Path -Parent $PSScriptRoot
+
+if ($NativeOnly) { $tools = @($tools | Where-Object { $_.Name -notin @('mingit', 'busybox') }) }
 
 function Marker($tool) { Join-Path (Join-Path $Dir $tool.Name) '.installed' }
 # What the marker file must say for a tool to count as installed: the hash, and for BusyBox also its list of commands.
@@ -370,14 +373,18 @@ function Main {
     Show-Version 'cmake' (Join-Path $Dir 'cmake\bin\cmake.exe') @('--version')
     Show-Version 'ninja' (Join-Path $Dir 'ninja\ninja.exe') @('--version')
     Show-Version 'python' (Join-Path $Dir 'python\python.exe') @('-I', '--version')
-    Show-Version 'bash' (Join-Path $Dir 'mingit\usr\bin\bash.exe') @('--version')
-    Show-Version 'busybox' (Join-Path $Dir 'busybox\busybox.exe') @('--help')
+    if (-not $NativeOnly) {
+        Show-Version 'bash' (Join-Path $Dir 'mingit\usr\bin\bash.exe') @('--version')
+        Show-Version 'busybox' (Join-Path $Dir 'busybox\busybox.exe') @('--help')
+    }
 
     $size = (Get-ChildItem -LiteralPath $Dir -Recurse -Force -File | Measure-Object Length -Sum).Sum
     Say ''
     Say ("Ready: {0} MB on disk in {1}, {2} MB downloaded this time, {3:N0} s." -f (Mb $size), $Dir, (Mb $downloaded), ((Get-Date) - $started).TotalSeconds)
-    Say 'Next: start tools\portable\shell.cmd (or run  . tools\portable\env.ps1  in a fresh PowerShell) and then'
-    Say '  bash scripts/setup.sh --native-only'
+    if (-not $NativeOnly) {
+        Say 'Next: start tools\portable\shell.cmd (or run  . tools\portable\env.ps1  in a fresh PowerShell) and then'
+        Say '  bash scripts/setup.sh --native-only'
+    }
 }
 
 # Dot-sourcing (. scripts\portable.ps1) only loads $tools and the functions; running the file does the work.

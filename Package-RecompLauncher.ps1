@@ -6,7 +6,7 @@ $rootFiles = @('CMakeLists.txt', 'README.md', 'recomplauncher.json', 'Prepare.cm
 $directories = @('cmake', 'host', 'recomp', 'runtime', 'scripts', 'tests', 'web', 'games/jackass-pc')
 $relativeFiles = @(& git -C $PSScriptRoot -c core.quotepath=false ls-files -- $directories)
 if ($LASTEXITCODE -ne 0 -or !$relativeFiles) { throw 'Git could not list the release source files.' }
-$relativeFiles = $relativeFiles | Where-Object { $_ -notin @('scripts/port_win.py', 'scripts/apply_patches_win.py', 'scripts/check_crt.py') }
+$relativeFiles = $relativeFiles | Where-Object { $_ -notin @('scripts/apply_patches_win.py', 'scripts/check_crt.py') }
 $entries = $rootFiles + $relativeFiles
 $blocked = $entries | Where-Object { $_ -match '(?i)\.(iso|chd|elf|exe|dll|ps2|bin|zip|log)$|^games/[^/]+/(disc|patched|states|vu0|vu1)/' }
 if ($blocked) { throw "Unexpected files: $($blocked -join ', ')" }

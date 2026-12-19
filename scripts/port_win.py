@@ -1,13 +1,22 @@
+import argparse
 import os
 import re
-import shutil
 import subprocess
 import sys
 from pathlib import Path
 
-ROOT = Path(r"C:\Users\MathP\Desktop\Recomps\The Jackass\recomp-pc-20261219")
-TOOLCHAIN = Path(r"C:\Users\MathP\Desktop\Recomps\The Godfather\Projeto\ps2-native-recomp\tools\portable")
-ISO_SRC = Path(r"C:\Users\MathP\Desktop\Recomps\The Jackass\Jackass - The Game (Europe) (En,Fr,De,Es,It).iso")
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from windows_dependencies import ensure_graphics_dependencies
+
+ROOT = Path(__file__).resolve().parent.parent
+parser = argparse.ArgumentParser(description="Build a native Windows runner from a PS2 disc image.")
+parser.add_argument("iso", type=Path)
+parser.add_argument("--toolchain", type=Path, default=ROOT / "tools" / "portable")
+parser.add_argument("--pnach", type=Path)
+parser.add_argument("--no-explore", action="store_true")
+args = parser.parse_args()
+TOOLCHAIN = args.toolchain.resolve()
+ISO_SRC = args.iso.resolve()
 
 NAME = "jackass-pc"
 FRAMES = 3600
@@ -88,11 +97,13 @@ def main():
     native_dir = ROOT / "build" / f"native-{NAME}"
     scripts_dir = ROOT / "scripts"
 
+    ensure_graphics_dependencies(ROOT)
     print("== [0/6] building translator tools (eerecomp, vurecomp)", flush=True)
     run([
         CMAKE, "-S", ROOT, "-B", tools_dir, "-G", "Ninja",
         "-DCMAKE_BUILD_TYPE=Release",
         f"-DCMAKE_CXX_COMPILER={CLANGXX.as_posix()}",
+        f"-DCMAKE_MAKE_PROGRAM={NINJA.as_posix()}",
         "-DCMAKE_CXX_FLAGS=",
     ])
     run([NINJA, "-C", tools_dir, "eerecomp", "vurecomp"])
@@ -101,17 +112,11 @@ def main():
         d.mkdir(parents=True, exist_ok=True)
 
     print("== [1/6] disc", flush=True)
-    iso = game_dir / "disc.iso"
-    if not iso.exists():
-        try:
-            os.link(ISO_SRC, iso)
-            print(f"hard-linked {ISO_SRC.name} -> {iso}", flush=True)
-        except OSError:
-            shutil.copy2(ISO_SRC, iso)
-            print(f"copied {ISO_SRC.name} -> {iso}", flush=True)
-
+    iso = ISO_SRC
     run([PYTHON, "-I", scripts_dir / "disc.py", "extract", iso, game_dir / "disc", "SYSTEM.CNF"])
     program = parse_boot2(game_dir / "disc" / "SYSTEM.CNF")
+    if program.upper() != "SLES_546.63":
+        raise RuntimeError(f"Expected SLES_546.63, found {program}")
     run([PYTHON, "-I", scripts_dir / "disc.py", "extract", iso, game_dir / "disc", program])
     print(f"boots {program}", flush=True)
 
@@ -120,6 +125,12 @@ def main():
 
     print("== [2/6] executable", flush=True)
     elf = game_dir / "disc" / program
+    if args.pnach:
+        patched = game_dir / "patched" / program
+        patched.parent.mkdir(parents=True, exist_ok=True)
+        run([PYTHON, "-I", scripts_dir / "pnach.py", "apply", elf, patched, game_dir / "patches.txt",
+             "--crc", crc_res.stdout.strip(), args.pnach.resolve()])
+        elf = patched
     elf_bytes = elf.read_bytes()
     modules_args = []
     if b"SNR2" in elf_bytes or b"xff2" in elf_bytes:
@@ -160,6 +171,7 @@ def main():
         CMAKE, "-S", ROOT, "-B", runtime_dir, "-G", "Ninja",
         "-DCMAKE_BUILD_TYPE=Release",
         f"-DCMAKE_CXX_COMPILER={CLANGXX.as_posix()}",
+        f"-DCMAKE_MAKE_PROGRAM={NINJA.as_posix()}",
         f"-DCMAKE_CXX_FLAGS={cxx_extra}",
     ])
     run([NINJA, "-C", runtime_dir, "ps2runtime"])
@@ -171,11 +183,17 @@ def main():
                 CMAKE, "-S", ROOT, "-B", native_dir, "-G", "Ninja",
                 "-DCMAKE_BUILD_TYPE=Release",
                 f"-DCMAKE_CXX_COMPILER={CLANGXX.as_posix()}",
+                f"-DCMAKE_MAKE_PROGRAM={NINJA.as_posix()}",
                 f"-DCMAKE_CXX_FLAGS={cxx_extra}",
                 f"-DPS2_GENERATED={generated_dir.as_posix()}",
                 f"-DPS2_RUNTIME_LIB={runtime_lib.as_posix()}",
             ])
         run([NINJA, "-C", native_dir, "ps2run"])
+
+    if args.no_explore:
+        build_native()
+        print("DONE! Built:", native_dir / "ps2run.exe", flush=True)
+        return
 
     print("== [4/6] exploring", flush=True)
     presses = ["--press", "300:start"]
