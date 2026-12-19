@@ -47,3 +47,4 @@ Microsoft/
 # Game-derived code and local dependency binaries
 /generated/
 *.dll
+/games/jackass-pc/launcher.local.ini

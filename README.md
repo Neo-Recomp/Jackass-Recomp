@@ -8,9 +8,9 @@ Native Windows PC static recompilation of **Jackass: The Game (Europe) [SLES-546
 
 - **4x HD Keyboard & Mouse Button Prompts (`1024x512`)**: Replaces in-game PlayStation button icons at runtime via `PS2_TEX_OVERRIDE_DIR` using 100% original sculpted keycap and mouse art (`games/jackass-pc/textures/8227bc9f97747175.png`), keeping the original PS2 ISO untouched.
 - **Ergonomic PC Keyboard + Mouse Layout (`games/jackass-pc/keys.ini`)**: Left hand stays on `WASD` + `Space` + `Shift` + `Ctrl` + `Q/E/R/F`, right hand controls the right stick and primary actions on the mouse.
-- **Controller Support**: Prefer PlayStation button prompts with a gamepad? Launch `Play-Jackass-PC-PS2-Controller.cmd` (or set `PS2_TEX_OVERRIDES=0`).
+- **Controller Support**: Prefer PlayStation button prompts with a gamepad? Select **Controle PS2** in the graphical launcher.
 - **Progressive Scan (No-Interlacing) Patch**: Eliminates vertical interlacing shimmer via `games/jackass-pc/patches/SLES-54663_CA3FFDCE.pnach`.
-- **DX12 & Vulkan Presets**: Ready-to-use launchers for 1080p, 1080p Fullscreen, 1080p Vulkan, 1440p/4K, Widescreen, and 30 FPS lock.
+- **DX12 & Vulkan Presets**: Choose the renderer, internal resolution, fullscreen mode, widescreen and frame rate in the graphical launcher.
 
 ## Default Controls (`games/jackass-pc/keys.ini`)
 
@@ -30,16 +30,17 @@ Native Windows PC static recompilation of **Jackass: The Game (Europe) [SLES-546
 
 Runtime hotkeys: `F1` quick menu | `F2` image filter | `F5` quick save | `F8` quick load | `F11` fullscreen.
 
-## Launchers
+## Graphical launcher
 
-Open Launch-Jackass-PC.cmd to choose a graphics or controller preset.
+Open **Launcher Jackass The Game.exe** to select the PS2 ISO, display mode, renderer, internal resolution, frame rate and button prompts. The launcher saves your settings locally.
 
-- **`Play-Jackass-PC-1080p.cmd`** — Recommended default (3x scale, DX12, Widescreen, 4x HD PC prompts).
-- **`Play-Jackass-PC-1080p-Fullscreen.cmd`** — 1080p Fullscreen with DX12.
-- **`Play-Jackass-PC-1080p-Vulkan.cmd`** — 1080p with Vulkan hardware renderer.
-- **`Play-Jackass-PC-1440p-4K.cmd`** — 4x internal resolution (1440p/4K).
-- **`Play-Jackass-PC-30fps-Cap.cmd`** — Locked 30 FPS pacing.
-- **`Play-Jackass-PC-PS2-Controller.cmd`** — Original PlayStation button prompts for gamepad users.
+Build the launcher from source on Windows with:
+
+```powershell
+powershell.exe -NoProfile -File .\Build-Launcher.ps1
+```
+
+The launcher build uses the Windows .NET Framework C# compiler. Playing requires the local PS2 recomp runner and the game executable extracted from your own Europe ISO, in addition to the ISO itself.
 
 ## Customizing PC Button Prompts
 
