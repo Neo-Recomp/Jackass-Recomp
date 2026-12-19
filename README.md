@@ -8,7 +8,7 @@ Native Windows PC static recompilation of **Jackass: The Game (Europe) [SLES-546
 
 - **4x HD Keyboard & Mouse Button Prompts (`1024x512`)**: Replaces in-game PlayStation button icons at runtime via `PS2_TEX_OVERRIDE_DIR` using 100% original sculpted keycap and mouse art (`games/jackass-pc/textures/8227bc9f97747175.png`), keeping the original PS2 ISO untouched.
 - **Ergonomic PC Keyboard + Mouse Layout (`games/jackass-pc/keys.ini`)**: Left hand stays on `WASD` + `Space` + `Shift` + `Ctrl` + `Q/E/R/F`, right hand controls the right stick and primary actions on the mouse.
-- **Controller Support**: Prefer PlayStation button prompts with a gamepad? Select **Controle PS2** in the graphical launcher.
+- **Controller Support**: Prefer PlayStation button prompts with a gamepad? Select **PS2 controller** in the graphical launcher.
 - **Progressive Scan (No-Interlacing) Patch**: Eliminates vertical interlacing shimmer via `games/jackass-pc/patches/SLES-54663_CA3FFDCE.pnach`.
 - **DX12 & Vulkan Presets**: Choose the renderer, internal resolution, fullscreen mode, widescreen and frame rate in the graphical launcher.
 
@@ -32,7 +32,7 @@ Runtime hotkeys: `F1` quick menu | `F2` image filter | `F5` quick save | `F8` qu
 
 ## Graphical launcher
 
-Open **Launcher Jackass The Game.exe** to select the PS2 ISO, display mode, renderer, internal resolution, frame rate and button prompts. The launcher saves your settings locally.
+Open **Launcher Jackass The Game.exe** to select the PS2 ISO, display mode, renderer, internal resolution, frame rate and button prompts. The launcher defaults to English. Use **Launcher language** to switch to Brazilian Portuguese or Spanish. The launcher saves your settings locally.
 
 Build the launcher from source on Windows with:
 
