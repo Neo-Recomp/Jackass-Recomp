@@ -4,6 +4,10 @@ Native Windows PC static recompilation of **Jackass: The Game (Europe) [SLES-546
 
 > **Legal Notice:** This repository contains **no copyrighted game assets or binaries**. You must provide your own legal PlayStation 2 ISO (`Jackass - The Game (Europe) (En,Fr,De,Es,It).iso`) placed as `games/jackass-pc/disc.iso`.
 
+## Project layout
+
+This repository provides source code for the launcher and native runtime. To play, use the compiled Windows launcher and runner with your own compatible disc image. The remaining source folders, tests and build scripts support development and compilation.
+
 ## Highlights
 
 - **4x HD Keyboard & Mouse Button Prompts (`1024x512`)**: Replaces in-game PlayStation button icons at runtime via `PS2_TEX_OVERRIDE_DIR` using 100% original sculpted keycap and mouse art (`games/jackass-pc/textures/8227bc9f97747175.png`), keeping the original PS2 ISO untouched.
