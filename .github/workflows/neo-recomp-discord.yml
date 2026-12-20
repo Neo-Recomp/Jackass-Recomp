@@ -1,0 +1,104 @@
+name: Neo Recomp GitHub Feed
+
+on:
+  push:
+    branches: ['**']
+  pull_request_target:
+    types: [opened, reopened, ready_for_review, closed]
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  notify:
+    if: ${{ github.event.repository.private == false }}
+    env:
+      DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Post the update to Discord
+        if: ${{ env.DISCORD_WEBHOOK_URL != '' }}
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          import sys
+          from urllib.error import HTTPError, URLError
+          from urllib.parse import urlsplit
+          from urllib.request import HTTPRedirectHandler, Request, build_opener
+
+          class RejectRedirects(HTTPRedirectHandler):
+              def redirect_request(self, *args, **kwargs):
+                  return None
+
+          webhook = os.environ.get("DISCORD_WEBHOOK_URL", "")
+          try:
+              endpoint = urlsplit(webhook)
+              valid = (
+                  endpoint.scheme == "https"
+                  and endpoint.netloc == "discord.com"
+                  and endpoint.path.startswith("/api/webhooks/")
+                  and not endpoint.query
+                  and not endpoint.fragment
+              )
+          except ValueError:
+              valid = False
+          if not valid:
+              sys.exit("Configure DISCORD_WEBHOOK_URL with a Discord webhook URL.")
+
+          with open(os.environ["GITHUB_EVENT_PATH"], encoding="utf-8") as source:
+              event = json.load(source)
+
+          repo = event["repository"]
+          kind = os.environ["GITHUB_EVENT_NAME"]
+          if repo.get("private") or repo.get("visibility", "public") != "public":
+              sys.exit("Discord notifications are enabled for public repositories only.")
+
+          if kind == "push":
+              branch = event["ref"].removeprefix("refs/heads/")
+              if event.get("deleted"):
+                  title, link = f"Branch deleted: {branch}", repo["html_url"]
+              else:
+                  title, link = f"Push to {branch}", event.get("compare") or repo["html_url"]
+          elif kind == "pull_request_target":
+              pr = event["pull_request"]
+              action = "merged" if pr.get("merged") else event["action"].replace("_", " ")
+              title, link = f"Pull request #{pr['number']} {action}: {pr['title']}", pr["html_url"]
+          elif kind == "release":
+              release = event["release"]
+              title = f"Release published: {release['name'] or release['tag_name']}"
+              link = release["html_url"]
+          else:
+              title, link = "GitHub feed connection test", repo["html_url"]
+
+          payload = {
+              "username": "Neo Recomp GitHub",
+              "allowed_mentions": {"parse": []},
+              "embeds": [{
+                  "title": title[:256],
+                  "url": link,
+                  "description": repo["full_name"],
+                  "color": 4289228,
+              }],
+          }
+          request = Request(
+              webhook + "?wait=true",
+              data=json.dumps(payload).encode("utf-8"),
+              headers={"Content-Type": "application/json"},
+              method="POST",
+          )
+          try:
+              with build_opener(RejectRedirects()).open(request, timeout=15) as response:
+                  message = json.load(response)
+          except HTTPError as error:
+              sys.exit(f"Discord returned HTTP {error.code}.")
+          except (URLError, TimeoutError):
+              sys.exit("Could not reach Discord.")
+          if not message.get("id"):
+              sys.exit("Discord did not confirm message creation.")
+          print("Discord confirmed message creation.")
+          PY
