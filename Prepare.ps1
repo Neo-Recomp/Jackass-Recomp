@@ -25,6 +25,9 @@ try {
     $tools = @('python/python.exe', 'llvm-mingw/bin/clang++.exe', 'cmake/bin/cmake.exe', 'ninja/ninja.exe')
     if ($tools | Where-Object { !(Test-Path -LiteralPath (Join-Path $portable $_) -PathType Leaf) }) {
         & (Join-Path $work 'scripts/portable.ps1') -Dir $portable -NativeOnly
+        if ($tools | Where-Object { !(Test-Path -LiteralPath (Join-Path $portable $_) -PathType Leaf) }) {
+            throw 'Windows build tool installation did not finish. See the download or extraction error above.'
+        }
     }
     $python = Join-Path $portable 'python/python.exe'
 

@@ -188,7 +188,13 @@ function Get-Verified($tool) {
             }
             else { Download-File $tool $zip }
         }
-        $actual = (Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash.ToLower()
+        $stream = [IO.File]::OpenRead($zip)
+        try {
+            $sha256 = [Security.Cryptography.SHA256]::Create()
+            try {
+                $actual = [BitConverter]::ToString($sha256.ComputeHash($stream)).Replace('-', '').ToLowerInvariant()
+            } finally { $sha256.Dispose() }
+        } finally { $stream.Dispose() }
         if ($actual -eq $tool.Sha256) { Say '  checksum ok'; return $zip }
         Remove-Item -LiteralPath $zip -Force
         if (Test-Path -LiteralPath "$zip.part") { Remove-Item -LiteralPath "$zip.part" -Force }

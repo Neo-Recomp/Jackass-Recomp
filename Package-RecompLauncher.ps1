@@ -1,4 +1,4 @@
-param([string]$Output = (Join-Path $PSScriptRoot 'dist/Jackass-Recomp-v0.1.0-windows-x64.zip'))
+param([string]$Output = (Join-Path $PSScriptRoot 'dist/Jackass-Recomp-v0.1.1-windows-x64.zip'))
 
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.IO.Compression, System.IO.Compression.FileSystem
