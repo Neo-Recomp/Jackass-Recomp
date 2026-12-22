@@ -1,21 +1,23 @@
 import os
 import subprocess
+import sys
 from pathlib import Path
 
-ROOT = Path(r"C:\Users\MathP\Desktop\Recomps\The Jackass\recomp-pc-20261219")
-TOOLCHAIN = Path(r"C:\Users\MathP\Desktop\Recomps\The Godfather\Projeto\ps2-native-recomp\tools\portable")
+ROOT = Path(__file__).resolve().parent.parent
 NAME = "jackass-pc"
-
-PYTHON = TOOLCHAIN / "python" / "python.exe"
+PYTHON = Path(sys.executable)
+TOOLCHAIN = Path(os.environ.get("PS2_TOOLCHAIN", ROOT / "tools" / "portable"))
 NINJA = TOOLCHAIN / "ninja" / "ninja.exe"
+if not NINJA.is_file():
+    NINJA = "ninja"
 
 ENV = os.environ.copy()
-ENV["PATH"] = ";".join([
+ENV["PATH"] = os.pathsep.join([
     str(TOOLCHAIN / "llvm-mingw" / "bin"),
     str(TOOLCHAIN / "cmake" / "bin"),
     str(TOOLCHAIN / "ninja"),
-    str(TOOLCHAIN / "python"),
-    os.path.join(os.environ.get("SystemRoot", r"C:\Windows"), "System32"),
+    str(PYTHON.parent),
+    ENV.get("PATH", ""),
 ])
 
 

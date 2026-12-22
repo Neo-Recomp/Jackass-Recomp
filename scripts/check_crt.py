@@ -1,7 +1,8 @@
 import struct
 from pathlib import Path
 
-data = Path(r"C:\Users\MathP\Desktop\Recomps\The Jackass\recomp-pc-20261219\games\jackass-pc\disc\SLES_546.63").read_bytes()
+ROOT = Path(__file__).resolve().parent.parent
+data = (ROOT / "games" / "jackass-pc" / "disc" / "SLES_546.63").read_bytes()
 base = 0x100000
 foff = 0x80
 

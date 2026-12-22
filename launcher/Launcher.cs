@@ -160,6 +160,7 @@ internal sealed class Launcher : Form
         disc.BackColor = Field;
         disc.ForeColor = Ink;
         disc.Text = Path.Combine(Game, "disc.iso");
+        renderer.SelectedIndex = 1;
         scale.SelectedIndex = 2;
 
         AddRow(layout, 1, "Launcher language", language, true);
@@ -295,20 +296,28 @@ internal sealed class Launcher : Form
         if (!File.Exists(iso)) { ShowError("Select the European game ISO."); return; }
         if (!File.Exists(elf)) { ShowError("Extract SLES_546.63 from the game ISO."); return; }
 
+        string patches = Path.Combine(Game, "patches.txt");
+        string keys = Path.Combine(Game, "keys.ini");
+        string vuCxx = FindVuCompiler(runner);
+
         var start = new ProcessStartInfo(runner)
         {
             WorkingDirectory = root, UseShellExecute = false, CreateNoWindow = true,
             Arguments = Quote(elf) + " --disc " + Quote(iso) + " --game-dir " + Quote(Game) +
+                " --quick-dir " + Quote(Game) +
                 " --memcard " + Quote(Path.Combine(Game, "jackass-pc.ps2")) +
                 (frameRate.SelectedIndex == 2 ? " --ntsc" : " --pal") +
                 (display.SelectedIndex == 1 ? " --fullscreen" : " --window") +
-                (widescreen.Checked ? " --widescreen" : "")
+                (widescreen.Checked ? " --widescreen" : "") +
+                (File.Exists(patches) ? " --patches " + Quote(patches) : "")
         };
         var env = start.EnvironmentVariables;
         env["PS2APP_NO_UPDATE_CHECK"] = "1";
         env["PS2_SCALE"] = (scale.SelectedIndex + 1).ToString();
         env["PS2_SHARP_2D"] = "2";
         env["PS2_GPU_BACKEND"] = renderer.SelectedIndex == 1 ? "vulkan" : "dx12";
+        if (File.Exists(keys)) env["PS2_KEYS"] = keys;
+        if (!String.IsNullOrEmpty(vuCxx)) env["PS2_VU_CXX"] = vuCxx;
         if (frameRate.SelectedIndex == 1) env["PS2_PACE"] = "30 copy";
         else env.Remove("PS2_PACE");
         if (prompts.SelectedIndex == 1)
@@ -329,6 +338,38 @@ internal sealed class Launcher : Form
             using (Process process = Process.Start(start)) SaveSettings();
         }
         catch (Win32Exception ex) { ShowError(ex.Message); }
+    }
+
+    private string FindVuCompiler(string runner)
+    {
+        string existing = Environment.GetEnvironmentVariable("PS2_VU_CXX");
+        if (!String.IsNullOrEmpty(existing) && File.Exists(existing)) return existing;
+
+        string runnerDir = Path.GetDirectoryName(runner) ?? root;
+        var candidates = new[]
+        {
+            Path.Combine(root, @"tools\portable\llvm-mingw\bin\clang++.exe"),
+            Path.Combine(runnerDir, @"compiler\bin\clang++.exe"),
+        };
+        foreach (string candidate in candidates)
+            if (File.Exists(candidate)) return candidate;
+
+        try
+        {
+            string sharedRoot = Path.GetFullPath(Path.Combine(root, @"..\..\..\90 - Ferramentas Compartilhadas"));
+            if (Directory.Exists(sharedRoot))
+            {
+                foreach (string dir in Directory.GetDirectories(sharedRoot, "*LLVM-MinGW*"))
+                {
+                    string clang = Path.Combine(dir, @"bin\clang++.exe");
+                    if (File.Exists(clang)) return clang;
+                }
+            }
+        }
+        catch (IOException) { }
+        catch (UnauthorizedAccessException) { }
+
+        return null;
     }
 
     private void Open(string path, string program)
